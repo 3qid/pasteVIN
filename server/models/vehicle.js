@@ -16,11 +16,11 @@ const Vehicle = sequelize.define('Vehicle', {
     },
   },
   make: {
-    type: DataTypes.STRING(50),
+    type: DataTypes.STRING(255),
     allowNull: true,
   },
   model: {
-    type: DataTypes.STRING(50),
+    type: DataTypes.STRING(255),
     allowNull: true,
   },
   year: {
@@ -28,31 +28,31 @@ const Vehicle = sequelize.define('Vehicle', {
     allowNull: true,
   },
   trim: {
-    type: DataTypes.STRING(50),
+    type: DataTypes.STRING(255),
     allowNull: true,
   },
   bodyClass: {
-    type: DataTypes.STRING(50),
+    type: DataTypes.STRING(255),
     allowNull: true,
   },
   engine: {
-    type: DataTypes.STRING(100),
+    type: DataTypes.STRING(255),
     allowNull: true,
   },
   driveType: {
-    type: DataTypes.STRING(50),
+    type: DataTypes.STRING(255),
     allowNull: true,
   },
   fuelType: {
-    type: DataTypes.STRING(50),
+    type: DataTypes.STRING(255),
     allowNull: true,
   },
   transmission: {
-    type: DataTypes.STRING(50),
+    type: DataTypes.STRING(255),
     allowNull: true,
   },
   plantCountry: {
-    type: DataTypes.STRING(50),
+    type: DataTypes.STRING(255),
     allowNull: true,
   },
   rawDecodedData: {
