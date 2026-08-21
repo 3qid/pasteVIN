@@ -56,16 +56,21 @@ app.use(helmet({
   crossOriginEmbedderPolicy: false,
 }));
 
-const allowedOrigins = (process.env.CLIENT_URL || 'http://localhost:5173')
-  .split(',')
-  .map((o) => o.trim());
+const normalizeOrigin = (o) => o.trim().replace(/\/+$/, '').toLowerCase();
+const allowedOrigins = [
+  ...(process.env.CLIENT_URL || 'http://localhost:5173').split(','),
+  process.env.RENDER_EXTERNAL_URL || '',
+]
+  .filter(Boolean)
+  .map(normalizeOrigin);
 
 app.use(cors({
   origin: (origin, callback) => {
-    if (!origin || allowedOrigins.includes(origin)) {
+    if (!origin || allowedOrigins.includes(normalizeOrigin(origin))) {
       callback(null, true);
     } else {
-      callback(new Error('Not allowed by CORS'));
+      console.warn(`🚫 [CORS] Blocked origin: ${origin}`);
+      callback(null, false);
     }
   },
   credentials: true,
