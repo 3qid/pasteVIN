@@ -1,0 +1,7 @@
+**/node_modules
+**/dist
+server/.env
+client/.env
+.git
+*.md
+.DS_Store

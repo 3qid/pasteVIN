@@ -1,0 +1,21 @@
+# Render Blueprint — creates everything with one click.
+# Docs: https://render.com/docs/blueprint-spec
+services:
+  - type: web
+    name: pastevin
+    runtime: docker
+    plan: free
+    healthCheckPath: /h
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        sync: false        # paste your TiDB connection string in the dashboard
+      - key: JWT_SECRET
+        generateValue: true
+      - key: CLIENT_URL
+        sync: false        # set to https://<your-app>.onrender.com after first deploy
+      - key: GOOGLE_CLIENT_ID
+        value: 184282070221-1nr8p5q3dlbsn495sai61h2pja4ddt1n.apps.googleusercontent.com
+      - key: GOOGLE_CLIENT_SECRET
+        sync: false        # paste your real Google OAuth secret in the dashboard

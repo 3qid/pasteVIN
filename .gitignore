@@ -1,0 +1,15 @@
+# Secrets — never commit
+.env
+*.env.local
+
+# Dependencies
+node_modules/
+
+# Build output
+client/dist/
+server/public/client/
+
+# Logs / OS junk
+npm-debug.log*
+.DS_Store
+Thumbs.db
