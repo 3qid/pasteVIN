@@ -16,7 +16,9 @@ api.interceptors.request.use((config) => {
 api.interceptors.response.use(
   (response) => response,
   (error) => {
-    if (error.response?.status === 401) {
+    const url = error.config?.url || '';
+    const isAuthAttempt = url.includes('/auth/login') || url.includes('/auth/signup') || url.includes('/auth/google');
+    if (error.response?.status === 401 && !isAuthAttempt && localStorage.getItem('token')) {
       localStorage.removeItem('token');
       window.location.href = '/login';
     }

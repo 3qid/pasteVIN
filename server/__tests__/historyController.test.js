@@ -1,5 +1,5 @@
 jest.mock('../models/UserSearchHistory', () => ({
-  findAll: jest.fn(),
+  findAndCountAll: jest.fn(),
   findOne: jest.fn(),
 }));
 
@@ -8,8 +8,8 @@ jest.mock('../models/vehicle', () => ({}));
 const UserSearchHistory = require('../models/UserSearchHistory');
 const historyController = require('../controllers/historyController');
 
-function mockReqRes(params = {}, body = {}, user = { id: 1 }) {
-  const req = { params, body, user };
+function mockReqRes(params = {}, body = {}, user = { id: 1 }, query = {}) {
+  const req = { params, body, user, query };
   const res = {
     status: jest.fn().mockReturnThis(),
     json: jest.fn().mockReturnThis(),
@@ -23,15 +23,17 @@ describe('historyController', () => {
   describe('getSearchHistory', () => {
     it('should return user search history', async () => {
       const mockHistory = [{ id: 1, vinSearched: '1HGBH41JXMN109186' }];
-      UserSearchHistory.findAll.mockResolvedValue(mockHistory);
+      UserSearchHistory.findAndCountAll.mockResolvedValue({ count: 1, rows: mockHistory });
 
       const { req, res } = mockReqRes();
       await historyController.getSearchHistory(req, res);
 
-      expect(UserSearchHistory.findAll).toHaveBeenCalledWith(
+      expect(UserSearchHistory.findAndCountAll).toHaveBeenCalledWith(
         expect.objectContaining({ where: { userId: 1 } })
       );
-      expect(res.json).toHaveBeenCalledWith({ history: mockHistory });
+      expect(res.json).toHaveBeenCalledWith(
+        expect.objectContaining({ history: mockHistory, pagination: expect.objectContaining({ total: 1 }) })
+      );
     });
   });
 

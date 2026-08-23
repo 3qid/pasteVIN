@@ -22,6 +22,13 @@ exports.signup = async (req, res) => {
       return res.status(409).json({ error: 'Email already registered.' });
     }
 
+    if (username) {
+      const existingUsername = await User.findOne({ where: { username } });
+      if (existingUsername) {
+        return res.status(409).json({ error: 'Username already taken.' });
+      }
+    }
+
     const hashedPassword = await bcrypt.hash(password, 10);
 
     const user = await User.create({
