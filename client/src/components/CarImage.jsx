@@ -1,15 +1,30 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 
 export default function CarImage({ make, model, year }) {
   const [loaded, setLoaded] = useState(false);
   const [error, setError] = useState(false);
   const [key, setKey] = useState(0);
+  const imgRef = useRef(null);
 
   useEffect(() => {
     setLoaded(false);
     setError(false);
     setKey((k) => k + 1);
   }, [make, model, year]);
+
+  useEffect(() => {
+    if (!make || loaded || error) return undefined;
+    let elapsed = 0;
+    const timer = setInterval(() => {
+      elapsed += 250;
+      const el = imgRef.current;
+      if (!el || el.dataset.ciLoaded === 'error' || (!el.src && elapsed >= 8000)) {
+        setError(true);
+        clearInterval(timer);
+      }
+    }, 250);
+    return () => clearInterval(timer);
+  }, [make, key, loaded, error]);
 
   if (!make) return null;
 

@@ -8,6 +8,7 @@ export default function useGoogleSignIn(onCredential) {
   const callbackRef = useRef(onCredential);
   callbackRef.current = onCredential;
   const initializedRef = useRef(false);
+  const resolvedRef = useRef(false);
 
   useEffect(() => {
     if (window.google?.accounts?.id) {
@@ -24,25 +25,39 @@ export default function useGoogleSignIn(onCredential) {
       script.onload = () => setReady(true);
       script.onerror = () => setReady(false);
       document.head.appendChild(script);
-    } else {
-      const onLoad = () => setReady(true);
-      const onError = () => setReady(false);
-      existing.addEventListener('load', onLoad);
-      existing.addEventListener('error', onError);
-      return () => {
-        existing.removeEventListener('load', onLoad);
-        existing.removeEventListener('error', onError);
-      };
+      return undefined;
     }
+
+    if (window.google?.accounts?.id) {
+      setReady(true);
+      return undefined;
+    }
+
+    const onLoad = () => setReady(true);
+    const onError = () => setReady(false);
+    existing.addEventListener('load', onLoad);
+    existing.addEventListener('error', onError);
+    return () => {
+      existing.removeEventListener('load', onLoad);
+      existing.removeEventListener('error', onError);
+    };
   }, []);
 
   const handleCredential = useCallback((response) => {
+    resolvedRef.current = true;
     document.getElementById('gsi-fallback-overlay')?.remove();
     callbackRef.current(response);
   }, []);
 
   const ensureInitialized = useCallback(() => {
-    if (!window.google?.accounts?.id || !CLIENT_ID) return false;
+    if (!window.google?.accounts?.id) {
+      console.error('[pasteVIN] Google Identity Services script failed to load.');
+      return false;
+    }
+    if (!CLIENT_ID) {
+      console.error('[pasteVIN] Missing VITE_GOOGLE_CLIENT_ID environment variable.');
+      return false;
+    }
     if (!initializedRef.current) {
       window.google.accounts.id.initialize({
         client_id: CLIENT_ID,
@@ -97,25 +112,29 @@ export default function useGoogleSignIn(onCredential) {
   }, [ensureInitialized]);
 
   const signIn = useCallback(() => {
+    resolvedRef.current = false;
     if (!ensureInitialized()) return;
+
+    let settled = false;
+    const showFallbackOnce = () => {
+      if (settled || resolvedRef.current) return;
+      settled = true;
+      renderFallbackButton();
+    };
 
     window.google.accounts.id.prompt((notification) => {
       if (
         notification?.isNotDisplayed?.() ||
-        notification?.isSkippedMoment?.()
+        notification?.isSkippedMoment?.() ||
+        notification?.isDismissedMoment?.()
       ) {
-        renderFallbackButton();
+        showFallbackOnce();
+      } else {
+        settled = true;
       }
     });
 
-    setTimeout(() => {
-      if (
-        !document.getElementById('gsi-fallback-overlay') &&
-        !document.querySelector('iframe[src*="accounts.google.com"]')
-      ) {
-        renderFallbackButton();
-      }
-    }, 4000);
+    setTimeout(showFallbackOnce, 3000);
   }, [ensureInitialized, renderFallbackButton]);
 
   return { ready, signIn };
