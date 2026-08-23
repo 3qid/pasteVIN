@@ -1,30 +1,53 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
+
+const CI_API_KEY = 'ci_8cbe9e306a946dbf8fd299ab1d6484dd8ea7aa91d0e7f8db9fe750dc';
+const SIGNED_URLS_ENDPOINT = 'https://carimagesapi.com/api/v1/signed-urls';
 
 export default function CarImage({ make, model, year }) {
+  const [src, setSrc] = useState('');
   const [loaded, setLoaded] = useState(false);
   const [error, setError] = useState(false);
-  const [key, setKey] = useState(0);
-  const imgRef = useRef(null);
 
   useEffect(() => {
+    if (!make) return undefined;
+    let cancelled = false;
+    setSrc('');
     setLoaded(false);
     setError(false);
-    setKey((k) => k + 1);
-  }, [make, model, year]);
 
-  useEffect(() => {
-    if (!make || loaded || error) return undefined;
-    let elapsed = 0;
-    const timer = setInterval(() => {
-      elapsed += 250;
-      const el = imgRef.current;
-      if (!el || el.dataset.ciLoaded === 'error' || (!el.src && elapsed >= 8000)) {
-        setError(true);
-        clearInterval(timer);
+    async function loadImage() {
+      try {
+        const res = await fetch(`${SIGNED_URLS_ENDPOINT}?api_key=${encodeURIComponent(CI_API_KEY)}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            images: [
+              {
+                make,
+                model: model || '',
+                year: year ? String(year) : '',
+                view: 'front34',
+                width: '800',
+                type: 'car',
+              },
+            ],
+          }),
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        const url = data.urls && data.urls[0];
+        if (!url) throw new Error('No image URL returned');
+        if (!cancelled) setSrc(url);
+      } catch {
+        if (!cancelled) setError(true);
       }
-    }, 250);
-    return () => clearInterval(timer);
-  }, [make, key, loaded, error]);
+    }
+
+    loadImage();
+    return () => {
+      cancelled = true;
+    };
+  }, [make, model, year]);
 
   if (!make) return null;
 
@@ -45,12 +68,7 @@ export default function CarImage({ make, model, year }) {
         </div>
       ) : (
         <img
-          key={key}
-          data-ci-make={make}
-          data-ci-model={model || undefined}
-          data-ci-year={year || undefined}
-          data-ci-view="front34"
-          data-ci-width="800"
+          src={src}
           alt={alt}
           className={`car-image ${loaded ? 'car-image-loaded' : ''}`}
           onLoad={() => setLoaded(true)}
