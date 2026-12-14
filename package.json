@@ -9,5 +9,18 @@
     "start": "cd server && node server.js",
     "test": "cd server && npm test",
     "install:all": "cd server && npm install && cd ../client && npm install"
-  }
+  },
+  "main": "index.js",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/3qid/pasteVIN.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/3qid/pasteVIN/issues"
+  },
+  "homepage": "https://github.com/3qid/pasteVIN#readme"
 }
